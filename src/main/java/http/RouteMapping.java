@@ -3,7 +3,7 @@ package http;
 import java.lang.reflect.Method;
 
 record RouteMapping(
-        Object controllerInstance,
+        Class<?> controllerInstance,
         Method method
 ) {
 

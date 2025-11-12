@@ -7,7 +7,7 @@ import java.util.Map;
 
 public class RouteLeaf implements RouteNode {
 
-    private Map<HttpMethod, RouteMapping> routes = new HashMap<>();
+    private final Map<HttpMethod, RouteMapping> routes = new HashMap<>();
 
     void addHandler(HttpMethod httpMethod, RouteMapping routeMapping) {
         this.routes.put(httpMethod, routeMapping);

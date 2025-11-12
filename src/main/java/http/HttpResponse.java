@@ -4,6 +4,7 @@ import common.HttpHeaders;
 import common.HttpStatus;
 
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -30,6 +31,15 @@ public class HttpResponse {
         response.setHeaders(headers);
         response.setResponseBody(body);
         return response;
+    }
+
+    public static HttpResponse ok(byte[] body) {
+        Map<String, List<String>> mapHeaders = new HashMap<>();
+        mapHeaders.put("Content-Type", List.of("text/plain"));
+        mapHeaders.put("Content-Length", List.of(String.valueOf(body.length)));
+
+        HttpHeaders headers = new HttpHeaders(mapHeaders);
+        return ok(body, headers);
     }
 
     public static HttpResponse notFound(String message,  HttpHeaders headers) {

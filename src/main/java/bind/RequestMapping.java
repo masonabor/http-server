@@ -10,6 +10,6 @@ import java.lang.annotation.Target;
 @Retention(RetentionPolicy.RUNTIME)
 @Target(ElementType.METHOD)
 public @interface RequestMapping {
-    String path();
+    String path() default "";
     HttpMethod method() default HttpMethod.GET;
 }

@@ -74,8 +74,10 @@ public class Router {
 
     public RouteMapping getRouteMapping(HttpMethod httpMethod, String path) {
         logger.info(root.toString());
-        String[] segments = path.split("/");
+        String[] segments = path.substring(1)
+                .split("/");
         System.out.println("path:" + path);
+        logger.info("path segments:" + segments[0] + ":" + segments[1]);
         return root.findHandler(httpMethod, segments, 0);
     }
 }
