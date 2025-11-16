@@ -9,9 +9,9 @@ record RouteMapping(
 
     @Override
     public String toString() {
-        return "RouteMapping{" +
-                "controllerInstance=" + controllerInstance +
-                ", method=" + method +
-                '}';
+        return "\nRouteMapping{\n" +
+                "\tcontrollerInstance=" + controllerInstance +
+                "\n\tmethod=" + method +
+                "\n}";
     }
 }

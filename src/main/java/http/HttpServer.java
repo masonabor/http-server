@@ -31,8 +31,8 @@ public class HttpServer {
     public void start() {
         this.threadPool = Executors.newFixedThreadPool(10);
 
-        try {
-            serverSocket = new ServerSocket(this.port);
+            try {
+                serverSocket = new ServerSocket(this.port);
             logger.info("Server started on port " + this.port);
 
             while (true) {

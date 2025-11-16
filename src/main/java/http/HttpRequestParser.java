@@ -65,14 +65,16 @@ public class HttpRequestParser {
         String contentLength = null;
 
         if (contentTypeValues != null && !contentTypeValues.isEmpty()) {
-            contentLength = contentTypeValues.getFirst().trim();
+            contentLength = headers.get("Content-Length").getFirst();
         }
+
+        System.out.println("content length: " + contentLength);
 
         HttpRequest request = new HttpRequest(httpMethod, path, queryParams, httpHeaders);
 
         if (contentLength != null && !contentLength.isEmpty()) {
             try {
-                int contentLengthInt = Integer.parseInt(contentLength);
+                int contentLengthInt = Integer.parseInt(contentLength.trim());
                 if (contentLengthInt > 0) {
                     char[] bodyChars = new char[contentLengthInt];
                     int bytesRead = reader.read(bodyChars, 0, contentLengthInt);
@@ -83,7 +85,7 @@ public class HttpRequestParser {
                     }
                 }
             } catch (NumberFormatException e) {
-                throw new IOException("request content length is incorrect");
+                throw new IOException("request content is incorrect");
             }
         }
 

@@ -5,13 +5,14 @@ import bind.RequestMapping;
 import common.HttpMethod;
 
 import java.lang.reflect.Method;
+import java.util.Map;
 import java.util.logging.Logger;
 
-public class Router {
-    private static Logger logger = Logger.getGlobal();
-    private RouteComposite root = new RouteComposite();
+class Router {
+    private static final Logger logger = Logger.getGlobal();
+    private final RouteComposite root = new RouteComposite();
 
-    public void registerController(Class<?> controller) {
+    void registerController(Class<?> controller) {
 
         Controller controllerAnnotation = controller.getAnnotation(Controller.class);
 
@@ -72,12 +73,12 @@ public class Router {
         }
     }
 
-    public RouteMapping getRouteMapping(HttpMethod httpMethod, String path) {
+    RouteMapping getRouteMapping(HttpMethod httpMethod, String path, Map<String, String> pathParams) {
         logger.info(root.toString());
         String[] segments = path.substring(1)
                 .split("/");
         System.out.println("path:" + path);
-        logger.info("path segments:" + segments[0] + ":" + segments[1]);
-        return root.findHandler(httpMethod, segments, 0);
+
+        return root.findHandler(httpMethod, segments, 0, pathParams);
     }
 }

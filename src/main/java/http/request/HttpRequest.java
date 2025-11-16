@@ -10,7 +10,7 @@ public class HttpRequest {
     private final HttpMethod method;
     private final String path;
     private final Map<String, String> queryParams;
-    private final Map<String, String> pathParams;
+    private Map<String, String> pathParams;
     private final HttpHeaders headers;
     private String body;
 
@@ -48,5 +48,9 @@ public class HttpRequest {
 
     public void setBody(String body) {
         this.body = body;
+    }
+
+    public void setPathParams(Map<String, String> pathParams) {
+        this.pathParams = pathParams;
     }
 }

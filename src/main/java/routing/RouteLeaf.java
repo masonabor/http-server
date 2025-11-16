@@ -5,7 +5,7 @@ import common.HttpMethod;
 import java.util.HashMap;
 import java.util.Map;
 
-public class RouteLeaf implements RouteNode {
+class RouteLeaf implements RouteNode {
 
     private final Map<HttpMethod, RouteMapping> routes = new HashMap<>();
 
@@ -14,7 +14,7 @@ public class RouteLeaf implements RouteNode {
     }
 
     @Override
-    public RouteMapping findHandler(HttpMethod method, String[] pathSegments, int depth) {
+    public RouteMapping findHandler(HttpMethod method, String[] pathSegments, int depth, Map<String, String> pathParams) {
 
         if (pathSegments.length == depth) {
             return routes.get(method);
@@ -24,8 +24,8 @@ public class RouteLeaf implements RouteNode {
 
     @Override
     public String toString() {
-        return "RouteLeaf{" +
-                "routes=" + routes +
-                '}';
+        return "RouteLeaf{\n" +
+                "\troutes=" + routes +
+                "\n}";
     }
 }
