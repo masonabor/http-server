@@ -5,7 +5,7 @@ import common.HttpMethod;
 import http.response.HttpResponse;
 import http.request.HttpRequest;
 
-@Controller("/users")
+@Controller
 public class UserController {
 
     @RequestMapping(path = "/getUsers")

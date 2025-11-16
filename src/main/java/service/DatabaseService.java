@@ -1,9 +1,9 @@
-package http.service;
+package service;
 
 
-import http.database.ConnectionManager;
-import http.database.RecentRequest;
-import http.database.StatRow;
+import database.ConnectionManager;
+import database.RecentRequest;
+import database.StatRow;
 
 import java.sql.*;
 import java.util.ArrayList;

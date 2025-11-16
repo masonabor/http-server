@@ -2,8 +2,8 @@ package http;
 
 import http.request.HttpRequest;
 import http.response.HttpResponse;
-import http.service.DatabaseService;
-import http.service.StatisticService;
+import service.DatabaseService;
+import service.StatisticService;
 
 import java.io.IOException;
 import java.net.Socket;

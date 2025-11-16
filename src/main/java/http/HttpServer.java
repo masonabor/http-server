@@ -1,8 +1,8 @@
 package http;
 
 import config.DatabaseConfig;
-import http.database.ConnectionManager;
-import http.service.DatabaseService;
+import database.ConnectionManager;
+import service.DatabaseService;
 import routing.Router;
 
 import java.io.IOException;

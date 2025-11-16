@@ -1,8 +1,8 @@
-package http.service;
+package service;
 
 
-import http.database.RecentRequest;
-import http.database.StatRow;
+import database.RecentRequest;
+import database.StatRow;
 
 import java.sql.SQLException;
 import java.util.List;

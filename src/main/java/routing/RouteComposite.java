@@ -22,7 +22,6 @@ class RouteComposite implements RouteNode {
         } else {
             this.routes.put(segment, route);
         }
-        this.routes.put(segment, route);
     }
 
     RouteNode getRoute(String segment) {
@@ -50,5 +49,37 @@ class RouteComposite implements RouteNode {
         }
 
         return null;
+    }
+
+    @Override
+    public String toString() {
+        StringBuilder sb = new StringBuilder();
+        sb.append("RouteComposite[");
+
+        for (Map.Entry<String, RouteNode> entry : routes.entrySet()) {
+            String childString = entry.getValue().toString().replace("\n", "\n\t");
+            sb.append("\n\t")
+                    .append(entry.getKey())
+                    .append(" -> ")
+                    .append(childString);
+        }
+
+        if (placeholderNode != null) {
+            String childString = placeholderNode.toString().replace("\n", "\n\t");
+            sb.append("\n\t{")
+                    .append(placeholderName)
+                    .append("}")
+                    .append(" -> ")
+                    .append(childString);
+        }
+
+        if (routes.isEmpty() && placeholderNode == null) {
+            sb.append(" (empty) ");
+        } else {
+            sb.append("\n");
+        }
+
+        sb.append("]");
+        return sb.toString();
     }
 }

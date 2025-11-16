@@ -1,9 +1,22 @@
 package common;
 
 public enum HttpStatus {
+
     OK(200, Series.SUCCESSFUL, "OK"),
     CREATED(201, Series.SUCCESSFUL, "Created"),
-    NOT_FOUND(404, Series.CLIENT_ERROR, "Not found");
+    NO_CONTENT(204, Series.SUCCESSFUL, "No Content"),
+
+    FOUND(302, Series.REDIRECTION, "Found"),
+
+    BAD_REQUEST(400, Series.CLIENT_ERROR, "Bad Request"),
+    UNAUTHORIZED(401, Series.CLIENT_ERROR, "Unauthorized"),
+    FORBIDDEN(403, Series.CLIENT_ERROR, "Forbidden"),
+    NOT_FOUND(404, Series.CLIENT_ERROR, "Not Found"),
+    METHOD_NOT_ALLOWED(405, Series.CLIENT_ERROR, "Method Not Allowed"),
+
+    INTERNAL_SERVER_ERROR(500, Series.SERVER_ERROR, "Internal Server Error"),
+    NOT_IMPLEMENTED(501, Series.SERVER_ERROR, "Not Implemented");
+
 
     private final int code;
     private final Series series;

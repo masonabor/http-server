@@ -1,7 +1,7 @@
 package http;
 
 import http.request.HttpRequest;
-import http.service.DatabaseService;
+import service.DatabaseService;
 import routing.Router;
 
 import java.io.*;
@@ -38,7 +38,6 @@ record ClientHandler(Socket socket, Router router, HandlerInvoker handlerInvoker
 
         } catch (IOException e) {
             logger.info("Error while handling request: " + e.getMessage());
-            e.printStackTrace();
         }
     }
 }

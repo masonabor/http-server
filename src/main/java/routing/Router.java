@@ -30,7 +30,9 @@ public class Router {
             for (Method method : controller.getMethods()) {
                 if (method.isAnnotationPresent(RequestMapping.class)) {
                     RequestMapping requestMapping = method.getAnnotation(RequestMapping.class);
+
                     String fullPath = groupPrefix + requestMapping.path();
+
                     addPathToTree(fullPath, requestMapping.method(), new RouteMapping<>(controller.getDeclaredConstructor().newInstance(), method));
                 }
             }

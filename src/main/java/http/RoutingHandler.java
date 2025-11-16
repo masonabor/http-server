@@ -5,13 +5,15 @@ import http.response.HttpResponse;
 import routing.Router;
 
 import java.io.IOException;
-import java.io.OutputStream;
 import java.lang.reflect.Method;
 import java.net.Socket;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.logging.Logger;
 
 public class RoutingHandler extends BaseHandler {
+
+    private static final Logger logger = Logger.getGlobal();
 
     private final Router router;
     private final HandlerInvoker handlerInvoker;
@@ -36,10 +38,10 @@ public class RoutingHandler extends BaseHandler {
             try {
                 response = handlerInvoker.invoke(request, controller, method);
             } catch (Exception e) {
-                e.printStackTrace();
+                logger.warning("Exception occurred while handling request " + request.getPath() + ": " + e.getMessage());
             }
         } else {
-            response = HttpResponse.notFound("", null);
+            response = HttpResponse.notFound();
         }
 
         passToNext(request, response, socket);

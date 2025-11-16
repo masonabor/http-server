@@ -24,8 +24,21 @@ class RouteLeaf implements RouteNode {
 
     @Override
     public String toString() {
-        return "RouteLeaf{\n" +
-                "\troutes=" + routes +
-                "\n}";
+        StringBuilder sb = new StringBuilder();
+        sb.append("RouteLeaf[");
+
+        if (routes.isEmpty()) {
+            sb.append(" (empty) ");
+        } else {
+            for (Map.Entry<HttpMethod, RouteMapping<?>> entry : routes.entrySet()) {
+                sb.append("\n\t\t")
+                        .append(entry.getKey())
+                        .append(" -> ")
+                        .append(entry.getValue().toString());
+            }
+            sb.append("\n\t");
+        }
+        sb.append("]");
+        return sb.toString();
     }
 }

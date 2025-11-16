@@ -1,3 +1,5 @@
-package http.database;
+package database;
 
-public record StatRow(String key, int value) {}
+public record StatRow(String key,
+                      int value
+) {}
