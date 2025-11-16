@@ -1,6 +1,9 @@
-import http.ClientHandler;
-import http.HandlerInvoker;
-import http.Router;
+package http;
+
+import config.DatabaseConfig;
+import http.database.ConnectionManager;
+import http.service.DatabaseService;
+import routing.Router;
 
 import java.io.IOException;
 import java.net.ServerSocket;
@@ -17,11 +20,17 @@ public class HttpServer {
     private ServerSocket serverSocket;
     private ExecutorService threadPool;
     private final HandlerInvoker invoker;
+    private final DatabaseService databaseService;
+
+    private volatile boolean running;
 
     public HttpServer(int port) {
         this.port = port;
         this.router = new Router();
         this.invoker = new HandlerInvoker();
+        DatabaseConfig databaseConfig = new DatabaseConfig("database.properties");
+        ConnectionManager connectionManager = new ConnectionManager(databaseConfig);
+        this.databaseService = new DatabaseService(connectionManager);
     }
 
     public void registerController(Class<?> controller) {
@@ -30,20 +39,25 @@ public class HttpServer {
 
     public void start() {
         this.threadPool = Executors.newFixedThreadPool(10);
+        this.running = true;
 
-            try {
-                serverSocket = new ServerSocket(this.port);
+        try {
+            serverSocket = new ServerSocket(this.port);
             logger.info("Server started on port " + this.port);
 
-            while (true) {
+            while (running) {
                 Socket clientSocket = serverSocket.accept();
 
-                ClientHandler clientHandler = new ClientHandler(clientSocket, this.router, this.invoker);
+                ClientHandler clientHandler = new ClientHandler(clientSocket,
+                        this.router,
+                        this.invoker,
+                        this.databaseService);
+
                 this.threadPool.submit(clientHandler);
             }
 
         } catch (IOException e) {
-            e.printStackTrace();
+            logger.warning("Could not start server on port " + this.port);
         } finally {
             stop();
         }
@@ -51,13 +65,15 @@ public class HttpServer {
     }
 
     public void stop() {
+        this.running = false;
+
         try {
             if (serverSocket != null && !serverSocket.isClosed()) {
                 serverSocket.close();
             }
             this.threadPool.shutdown();
         } catch (IOException e) {
-            e.printStackTrace();
+            logger.warning("Could not stop server on port " + this.port);
         }
     }
 }

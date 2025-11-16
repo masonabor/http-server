@@ -1,4 +1,4 @@
-package http;
+package http.response;
 
 import common.HttpHeaders;
 import common.HttpStatus;
@@ -25,7 +25,7 @@ public class HttpResponse {
 
     //TODO method or factory for response bytes
 
-    public static HttpResponse ok(byte[] body,  HttpHeaders headers) {
+    public static HttpResponse ok(byte[] body,  HttpHeaders headers, String contentType) {
         HttpResponse response = new HttpResponse();
         response.setStatus(HttpStatus.OK);
         response.setHeaders(headers);
@@ -33,14 +33,16 @@ public class HttpResponse {
         return response;
     }
 
-    public static HttpResponse ok(byte[] body) {
+    public static HttpResponse ok(byte[] body, String contentType) {
         Map<String, List<String>> mapHeaders = new HashMap<>();
-        mapHeaders.put("Content-Type", List.of("text/plain"));
         mapHeaders.put("Content-Length", List.of(String.valueOf(body.length)));
+        mapHeaders.put("Content-Type", List.of(contentType));
 
         HttpHeaders headers = new HttpHeaders(mapHeaders);
-        return ok(body, headers);
+        return ok(body, headers,  contentType);
     }
+
+
 
     public static HttpResponse notFound(String message,  HttpHeaders headers) {
         byte[] body = message.getBytes();

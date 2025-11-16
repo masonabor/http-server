@@ -1,23 +1,24 @@
-package http;
+package routing;
 
 import bind.Controller;
 import bind.RequestMapping;
 import common.HttpMethod;
 
+import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.util.Map;
 import java.util.logging.Logger;
 
-class Router {
+public class Router {
     private static final Logger logger = Logger.getGlobal();
     private final RouteComposite root = new RouteComposite();
 
-    void registerController(Class<?> controller) {
+    public void registerController(Class<?> controller) {
 
         Controller controllerAnnotation = controller.getAnnotation(Controller.class);
 
         if (controllerAnnotation == null) {
-            System.out.println(controller.getName() + " is not annotated with @Controller");
+            logger.warning(String.format("Class %s must annotated with @Controller", controller.getName()));
             return;
         }
 
@@ -25,21 +26,32 @@ class Router {
 
         String groupPrefix = controllerAnnotation.value();
 
-        for (Method method : controller.getMethods()) {
-            if (method.isAnnotationPresent(RequestMapping.class)) {
-                RequestMapping requestMapping = method.getAnnotation(RequestMapping.class);
-                String fullPath = groupPrefix + requestMapping.path();
-                addPathToTree(fullPath, requestMapping.method(), new RouteMapping(controller, method));
+        try {
+            for (Method method : controller.getMethods()) {
+                if (method.isAnnotationPresent(RequestMapping.class)) {
+                    RequestMapping requestMapping = method.getAnnotation(RequestMapping.class);
+                    String fullPath = groupPrefix + requestMapping.path();
+                    addPathToTree(fullPath, requestMapping.method(), new RouteMapping<>(controller.getDeclaredConstructor().newInstance(), method));
+                }
             }
+        } catch (NoSuchMethodException | IllegalArgumentException | InstantiationException | IllegalAccessException |
+                 InvocationTargetException e) {
+            logger.warning("Class " + controller.getName() + " has been registered failed");
         }
     }
 
-    private void addPathToTree(String fullPath, HttpMethod method, RouteMapping routeMapping) {
+    private void addPathToTree(String fullPath, HttpMethod method, RouteMapping<?> routeMapping) {
         if (!fullPath.startsWith("/")) {
             throw new RuntimeException("fullPath must start with '/'");
         }
 
-        String[] segments = fullPath.split("/");
+        String[] segments;
+        if (fullPath.equals("/")) {
+            segments = new String[]{""};
+        } else {
+            segments = fullPath.substring(1).split("/");
+        }
+
         RouteComposite currentNode = root;
 
         for (int i = 0; i < segments.length; i++) {
@@ -68,17 +80,22 @@ class Router {
                 } else {
                     composite = (RouteComposite) childNode;
                 }
-                currentNode =  composite;
+                currentNode = composite;
             }
         }
     }
 
-    RouteMapping getRouteMapping(HttpMethod httpMethod, String path, Map<String, String> pathParams) {
-        logger.info(root.toString());
-        String[] segments = path.substring(1)
-                .split("/");
-        System.out.println("path:" + path);
+    public Object[] getRouteMapping(HttpMethod httpMethod, String path, Map<String, String> pathParams) {
+        String[] segments;
 
-        return root.findHandler(httpMethod, segments, 0, pathParams);
+        if (path.equals("/")) {
+            segments = new String[]{""};
+        } else {
+            segments = path.substring(1)
+                    .split("/");
+        }
+
+        RouteMapping<?> mapping = root.findHandler(httpMethod, segments, 0, pathParams);
+        return new Object[]{mapping.controllerInstance(), mapping.method()};
     }
 }

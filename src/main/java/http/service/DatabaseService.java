@@ -1,25 +1,45 @@
-package http.database;
+package http.service;
 
 
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
-import java.sql.Statement;
+import http.database.ConnectionManager;
+import http.database.RecentRequest;
+import http.database.StatRow;
+
+import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 
 public class DatabaseService {
 
     private final ConnectionManager connectionManager;
+    private final ExecutorService threadPool;
 
     public DatabaseService(ConnectionManager connectionManager) {
         this.connectionManager = connectionManager;
+        this.threadPool = Executors.newFixedThreadPool(10);
     }
 
-    public void logTransaction(String clientIp, String method, String path,
-                               String body, int statusCode, long durationMs) {
+    public void logTransaction(String clientIp,
+                               String method,
+                               String path,
+                               String body,
+                               int statusCode,
+                               long durationMs) {
+
+        this.threadPool.execute(() -> {
+            logIntoDB(clientIp, method, path, body, statusCode, durationMs);
+        });
+    }
+
+    void logIntoDB(String clientIp,
+                   String method,
+                   String path,
+                   String body,
+                   int statusCode,
+                   long durationMs) {
 
         try (Connection conn = connectionManager.getConnection()) {
 
@@ -51,7 +71,7 @@ public class DatabaseService {
                     if (bodyId != null) {
                         stmt.setLong(4, bodyId);
                     } else {
-                        stmt.setNull(4, java.sql.Types.BIGINT);
+                        stmt.setNull(4, Types.BIGINT);
                     }
 
                     stmt.executeUpdate();
@@ -85,7 +105,7 @@ public class DatabaseService {
                 }
             } finally {
                 try {
-                    conn.setAutoCommit(true); 
+                    conn.setAutoCommit(true);
                 } catch (SQLException e) {
                     e.printStackTrace();
                 }
@@ -97,7 +117,7 @@ public class DatabaseService {
         }
     }
 
-    public double getAverageResponseTime() throws SQLException {
+    double getAverageResponseTime() throws SQLException {
         String sql = "SELECT AVG(duration_ms) AS avg_response_time FROM responses;";
         try (Connection conn = connectionManager.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql);
@@ -109,7 +129,7 @@ public class DatabaseService {
         return 0.0;
     }
 
-    public List<StatRow> getStatusCodeCounts() throws SQLException {
+    List<StatRow> getStatusCodeCounts() throws SQLException {
         List<StatRow> stats = new ArrayList<>();
         String sql = "SELECT status_code, COUNT(*) AS total FROM responses GROUP BY status_code ORDER BY status_code;";
         try (Connection conn = connectionManager.getConnection();
@@ -122,7 +142,7 @@ public class DatabaseService {
         return stats;
     }
 
-    public List<StatRow> getTopPages() throws SQLException {
+    List<StatRow> getTopPages() throws SQLException {
         List<StatRow> stats = new ArrayList<>();
         String sql = "SELECT request_path, COUNT(*) AS hits FROM requests GROUP BY request_path ORDER BY hits DESC LIMIT 5;";
         try (Connection conn = connectionManager.getConnection();
@@ -135,7 +155,7 @@ public class DatabaseService {
         return stats;
     }
 
-    public List<RecentRequest> getRecentRequests() throws SQLException {
+    List<RecentRequest> getRecentRequests() throws SQLException {
         List<RecentRequest> requests = new ArrayList<>();
         String sql = "SELECT r.timestamp, r.client_ip, r.http_method, r.request_path, res.status_code, res.duration_ms " +
                 "FROM requests r JOIN responses res ON r.request_id = res.request_id " +

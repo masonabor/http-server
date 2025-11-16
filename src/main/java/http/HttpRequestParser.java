@@ -1,7 +1,8 @@
-package http.request;
+package http;
 
 import common.HttpHeaders;
 import common.HttpMethod;
+import http.request.HttpRequest;
 
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -10,12 +11,14 @@ import java.io.InputStreamReader;
 import java.util.*;
 import java.util.stream.Collectors;
 
-public class HttpRequestParser {
+class HttpRequestParser {
 
     public static HttpRequest parse(InputStream inputStream) throws IOException {
         BufferedReader reader = new BufferedReader(new InputStreamReader(inputStream));
         String requestLine = reader.readLine();
-        System.out.println("request line: " + requestLine + " porno");
+
+        System.out.println("request line: " + requestLine);
+
         if (requestLine == null || requestLine.isEmpty()) {
             throw new IOException("request line is empty");
         }
@@ -27,8 +30,6 @@ public class HttpRequestParser {
 
         HttpMethod httpMethod = HttpMethod.valueOf(requestLineParts[0].toUpperCase());
         String fullPath = requestLineParts[1];
-
-        String httpVersion = requestLineParts[2];
 
         String path;
         Map<String, String> queryParams = new HashMap<>();
@@ -68,7 +69,6 @@ public class HttpRequestParser {
             contentLength = headers.get("Content-Length").getFirst();
         }
 
-        System.out.println("content length: " + contentLength);
 
         HttpRequest request = new HttpRequest(httpMethod, path, queryParams, httpHeaders);
 

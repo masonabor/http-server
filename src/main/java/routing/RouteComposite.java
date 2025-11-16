@@ -1,4 +1,4 @@
-package http;
+package routing;
 
 import common.HttpMethod;
 
@@ -15,6 +15,7 @@ class RouteComposite implements RouteNode {
     private RouteNode placeholderNode = null;
 
     void addRoute(String segment, RouteNode route) {
+        logger.info(String.format("Adding route %s", segment));
         if (segment.startsWith("{") &&  segment.endsWith("}")) {
             this.placeholderName = segment.substring(1, segment.length() - 1);
             this.placeholderNode = route;
@@ -29,15 +30,14 @@ class RouteComposite implements RouteNode {
     }
 
     @Override
-    public RouteMapping findHandler(HttpMethod method, String[] pathSegments, int depth, Map<String, String> pathParams) {
+    public RouteMapping<?> findHandler(HttpMethod method, String[] pathSegments, int depth, Map<String, String> pathParams) {
 
         if (pathSegments.length == depth) {
             return null;
         }
 
         String nextSegment = pathSegments[depth];
-        logger.info("Path segment:" + nextSegment);
-        
+
         RouteNode route = routes.get(nextSegment);
 
         if (route != null) {
@@ -45,18 +45,10 @@ class RouteComposite implements RouteNode {
         }
 
         if (this.placeholderName != null) {
-            logger.info("Placeholder Name:" + this.placeholderName);
             pathParams.put(this.placeholderName, nextSegment);
             return this.placeholderNode.findHandler(method, pathSegments, depth + 1, pathParams);
         }
 
         return null;
-    }
-
-    @Override
-    public String toString() {
-        return "RouteComposite{" +
-                "\troutes=\n" + routes +
-                "\n}";
     }
 }

@@ -1,82 +1,44 @@
 package http;
 
 import http.request.HttpRequest;
-import http.request.HttpRequestParser;
+import http.service.DatabaseService;
+import routing.Router;
 
 import java.io.*;
 import java.net.Socket;
-import java.nio.charset.StandardCharsets;
-import java.util.List;
-import java.util.Map;
 import java.util.logging.Logger;
 
-public class ClientHandler implements Runnable {
+record ClientHandler(Socket socket, Router router, HandlerInvoker handlerInvoker,
+                     DatabaseService databaseService) implements Runnable {
 
-    private static Logger logger = Logger.getGlobal();
-
-    private final Socket socket;
-    private final Router router;
-    private final HandlerInvoker handlerInvoker;
-
-    public ClientHandler(Socket socket, Router router,  HandlerInvoker handlerInvoker) {
-        this.socket = socket;
-        this.router = router;
-        this.handlerInvoker = handlerInvoker;
-    }
+    private static final Logger logger = Logger.getGlobal();
 
     @Override
     public void run() {
-        HttpResponse response;
         HttpRequest request;
 
         try (Socket s = this.socket;
-            InputStream in = s.getInputStream();
-            OutputStream out = s.getOutputStream()) {
+             InputStream in = s.getInputStream()) {
 
-            try {
-                request = HttpRequestParser.parse(in);
-                RouteMapping mapping = router.getRouteMapping(request.getMethod(), request.getPath());
+            request = HttpRequestParser.parse(in);
 
-                logger.info("RouteMapping" + mapping.toString());
+            HttpHandler routingHandler = new RoutingHandler(router, handlerInvoker);
+            HttpHandler statsHandler = new StatsHandler(databaseService);
+            HttpHandler responseHandler = new ResponseHandler();
 
-                if (mapping != null) {
-                    response = handlerInvoker.invoke(request, mapping);
-                } else {
-                    response = HttpResponse.notFound("", null); // default handler
-                }
-            } catch (Exception e) {
-                e.printStackTrace();
-                response = HttpResponse.notFound("", null);
+            if (!request.getPath().equals("/stats")) {
+                routingHandler.setHandler(responseHandler)
+                        .setHandler(statsHandler);
+
+                routingHandler.handleRequest(request, null, this.socket);
+            } else {
+                statsHandler.setHandler(responseHandler);
+                statsHandler.handleRequest(request, null, this.socket);
             }
-
-            logger.info(response.toString());
-
-            sendResponse(out, response);
 
         } catch (IOException e) {
+            logger.info("Error while handling request: " + e.getMessage());
             e.printStackTrace();
-        }
-    }
-
-    private void sendResponse(OutputStream out, HttpResponse response) throws IOException {
-
-        logger.info("Sending response to client: " + response.toString());
-
-        PrintWriter headerWriter = new PrintWriter(new OutputStreamWriter(out, StandardCharsets.UTF_8));
-        headerWriter.println("HTTP/1.1 " + response.getStatus().getCode() + " " + response.getStatus().getMessage());
-
-        for  (Map.Entry<String, List<String>> header : response.getHeaders().entrySet()) {
-            for (String h : header.getValue()) {
-                headerWriter.println(header.getKey() + ": " + h);
-            }
-        }
-
-        headerWriter.println();
-        headerWriter.flush();
-
-        if (response.getResponseBody() != null && response.getResponseBody().length > 0) {
-            out.write(response.getResponseBody());
-            out.flush();
         }
     }
 }

@@ -4,22 +4,20 @@ import bind.PathParam;
 import bind.RequestBody;
 import bind.RequestParam;
 import http.request.HttpRequest;
+import http.response.HttpResponse;
 
 import java.lang.reflect.Method;
 import java.lang.reflect.Parameter;
 import java.util.logging.Logger;
 
-public class HandlerInvoker {
+class HandlerInvoker {
     private static final Logger logger = Logger.getGlobal();
 
-    HttpResponse invoke(HttpRequest request, RouteMapping mapping) throws Exception{
-        Class<?> controller = mapping.controllerInstance();
-        System.out.println(controller.getName());
-        Method method = mapping.method();
+    HttpResponse invoke(HttpRequest request, Object controller, Method method) throws Exception{
 
-        Object parameters = prepareParameters(request, method);
+        Object[] parameters = prepareParameters(request, method);
 
-        Object result = method.invoke(controller.getDeclaredConstructor().newInstance(), parameters);
+        Object result = method.invoke(controller, parameters);
 
         logger.info("Method " + method.getName() + " has been invoked");
 
