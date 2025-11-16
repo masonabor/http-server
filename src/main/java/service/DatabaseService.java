@@ -1,6 +1,5 @@
 package service;
 
-
 import database.ConnectionManager;
 import database.RecentRequest;
 import database.StatRow;
@@ -10,16 +9,20 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.logging.Level; // Import Level for logging
+import java.util.logging.Logger;
 
 
 public class DatabaseService {
+
+    private static final Logger logger = Logger.getLogger(DatabaseService.class.getName());
 
     private final ConnectionManager connectionManager;
     private final ExecutorService threadPool;
 
     public DatabaseService(ConnectionManager connectionManager) {
         this.connectionManager = connectionManager;
-        this.threadPool = Executors.newFixedThreadPool(10);
+        this.threadPool = Executors.newSingleThreadExecutor();
     }
 
     public void logTransaction(String clientIp,
@@ -83,7 +86,7 @@ public class DatabaseService {
                 }
 
                 if (requestId == null) {
-                    throw new SQLException("Не вдалося створити запис про запит, відкат.");
+                    throw new SQLException("Failed to create request record, rolling back.");
                 }
 
                 String sqlRes = "INSERT INTO responses (request_id, status_code, duration_ms) VALUES (?, ?, ?)";
@@ -97,23 +100,23 @@ public class DatabaseService {
                 conn.commit();
 
             } catch (SQLException e) {
-                System.err.println("Помилка під час логування транзакції, виконується відкат: " + e.getMessage());
+
+                logger.warning("Error during transaction logging, rolling back: " + e.getMessage());
                 try {
                     conn.rollback();
                 } catch (SQLException ex) {
-                    System.err.println("Помилка під час відкату: " + ex.getMessage());
+                    logger.severe("CRITICAL: Failed to rollback transaction: " + ex.getMessage());
                 }
             } finally {
                 try {
                     conn.setAutoCommit(true);
                 } catch (SQLException e) {
-                    e.printStackTrace();
+                    logger.log(Level.WARNING, "Failed to reset auto-commit to true", e);
                 }
             }
 
         } catch (SQLException e) {
-            System.err.println("Помилка при отриманні з'єднання з менеджера: " + e.getMessage());
-            e.printStackTrace(); // Додаємо, щоб бачити помилку
+            logger.log(Level.SEVERE, "Failed to get connection or start transaction", e);
         }
     }
 

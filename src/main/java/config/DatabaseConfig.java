@@ -16,20 +16,15 @@ public class DatabaseConfig {
     private String DB_PASSWORD;
     private Driver DRIVER;
 
-    public DatabaseConfig(String propertiesFile) {
-        this.loadConfig(propertiesFile);
+    public DatabaseConfig(String fileName) {
+        this.loadConfig(fileName);
     }
 
     private void loadConfig(String fileName) {
-        try {
-            ClassLoader loader = ClassLoader.getSystemClassLoader();
-            InputStream in = loader.getResourceAsStream(fileName);
+        try (InputStreamReader inReader = new InputStreamReader(new FileInputStream(fileName))) {
 
             Properties properties = new Properties();
-
-            if (in != null) {
-                properties.load(new InputStreamReader(in));
-            }
+            properties.load(inReader);
 
             this.DB_URL = properties.getProperty("db.url");
             this.DB_USER = properties.getProperty("db.user");
