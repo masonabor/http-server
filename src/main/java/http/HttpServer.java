@@ -33,14 +33,6 @@ public class HttpServer {
         this.databaseService = new DatabaseService(connectionManager);
     }
 
-    public HttpServer(int port, DatabaseConfig databaseConfig) {
-        this.port = port;
-        this.router = new Router();
-        this.invoker = new HandlerInvoker();
-        ConnectionManager connectionManager = new ConnectionManager(databaseConfig);
-        this.databaseService = new DatabaseService(connectionManager);
-    }
-
     public void registerController(Class<?> controller) {
         this.router.registerController(controller);
     }
