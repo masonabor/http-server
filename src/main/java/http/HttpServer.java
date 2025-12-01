@@ -24,11 +24,19 @@ public class HttpServer {
 
     private volatile boolean running;
 
+    public HttpServer(int port, DatabaseConfig databaseConfig) {
+        this.port = port;
+        this.router = new Router();
+        this.invoker = new HandlerInvoker();
+        ConnectionManager connectionManager = new ConnectionManager(databaseConfig);
+        this.databaseService = new DatabaseService(connectionManager);
+    }
+
     public HttpServer(int port) {
         this.port = port;
         this.router = new Router();
         this.invoker = new HandlerInvoker();
-        DatabaseConfig databaseConfig = new DatabaseConfig("database.properties");
+        DatabaseConfig databaseConfig = new DatabaseConfig("src\\main\\resources\\database.properties");
         ConnectionManager connectionManager = new ConnectionManager(databaseConfig);
         this.databaseService = new DatabaseService(connectionManager);
     }

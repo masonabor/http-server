@@ -37,7 +37,7 @@ record ClientHandler(Socket socket, Router router, HandlerInvoker handlerInvoker
             }
 
         } catch (IOException e) {
-            logger.info("Error while handling request: " + e.getMessage());
+            logger.info("Error while handling reqфest: " + e.getMessage());
         }
     }
 }
