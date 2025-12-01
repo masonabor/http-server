@@ -17,6 +17,8 @@ class HttpRequestParser {
         BufferedReader reader = new BufferedReader(new InputStreamReader(inputStream));
         String requestLine = reader.readLine();
 
+        System.out.println("request line: " + requestLine);
+
         if (requestLine == null || requestLine.isEmpty()) {
             throw new IOException("request line is empty");
         }

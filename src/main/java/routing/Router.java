@@ -98,6 +98,11 @@ public class Router {
         }
 
         RouteMapping<?> mapping = root.findHandler(httpMethod, segments, 0, pathParams);
+
+        if (mapping == null) {
+            return null;
+        }
+
         return new Object[]{mapping.controllerInstance(), mapping.method()};
     }
 }
